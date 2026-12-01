@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project AIR Register</title>
+<style>
+:root{--bg:#f3f5fb;--bg2:#dfe6fb;--card:rgba(255,255,255,.82);--tx:#161c2b;--mu:#667090;--bd:rgba(30,50,110,.12);--ac:#5b5bf0;--ac2:#a14cf0;--chip:rgba(60,80,160,.08);--low:#22a56b;--med:#e0a516;--high:#f07a2a;--crit:#e5404f;--sh:0 6px 24px rgba(40,60,130,.1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0f1a;--bg2:#1a2040;--card:rgba(28,33,56,.72);--tx:#eceffa;--mu:#98a2c6;--bd:rgba(150,170,255,.15);--ac:#7c83ff;--ac2:#c06bff;--chip:rgba(150,170,255,.1);--sh:0 8px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0f1a;--bg2:#1a2040;--card:rgba(28,33,56,.72);--tx:#eceffa;--mu:#98a2c6;--bd:rgba(150,170,255,.15);--ac:#7c83ff;--ac2:#c06bff;--chip:rgba(150,170,255,.1);--sh:0 8px 30px rgba(0,0,0,.35);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);background-image:radial-gradient(900px 500px at 10% -10%,var(--bg2),transparent),radial-gradient(700px 400px at 100% 0,color-mix(in srgb,var(--ac2) 18%,transparent),transparent);background-attachment:fixed;min-height:100vh}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:24px;margin:0;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.02em}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+select,input,textarea{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;width:100%;transition:border-color .15s,box-shadow .15s}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+select.inl{width:auto;font-weight:600}
+button{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--sh)}button:disabled{opacity:.45;cursor:not-allowed}
+button.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:600}
+button.d{color:var(--crit)}
+.glass{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.k{padding:14px 16px;position:relative;overflow:hidden}
+.k::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+.k b{display:block;font-size:30px;letter-spacing:-.03em;color:var(--c)}.k span{color:var(--mu);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar input{max-width:260px}
+.seg{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:8px;box-shadow:none!important;transform:none!important}
+.seg button.on{background:var(--card);font-weight:600;box-shadow:var(--sh)!important}
+.layout{display:grid;grid-template-columns:1fr 290px;gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(4,minmax(215px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.col{padding:10px;min-height:260px;transition:background .15s,outline-color .15s;outline:2px dashed transparent}
+.col.drop{outline-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+.ch{display:flex;align-items:center;gap:8px;font-weight:700;margin:2px 4px 10px}
+.dot{width:9px;height:9px;border-radius:50%}.ch em{margin-left:auto;font-style:normal;color:var(--mu);font-weight:500}
+.rc{background:var(--bg);background:color-mix(in srgb,var(--card) 60%,var(--bg));border:1px solid var(--bd);border-left:4px solid var(--lc);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:grab;transition:transform .15s,box-shadow .15s}
+.rc:hover{transform:translateY(-3px);box-shadow:var(--sh)}.rc.dragging{opacity:.4;transform:rotate(2deg)}
+.rc.in{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.rh,.rf{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rt{font-weight:600;margin:7px 0}
+.sc{display:inline-block;min-width:32px;text-align:center;color:#fff;font-weight:700;border-radius:8px;padding:2px 7px;background:var(--lc)}
+.L{--lc:var(--low)}.M{--lc:var(--med)}.H{--lc:var(--high)}.C{--lc:var(--crit)}
+.C .sc{animation:pulse 2s infinite}@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--crit) 0%,transparent);box-shadow:0 0 12px 2px var(--crit)}}
+.chip{background:var(--chip);border-radius:20px;padding:2px 9px;font-size:12px;white-space:nowrap;border:0}
+button.chip{padding:3px 10px}
+.av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.mu{color:var(--mu);font-size:12px}.od{color:var(--crit);font-size:12px;font-weight:600}
+.tw{overflow-x:auto;padding:6px}table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--bd)}th{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+tr.r{cursor:pointer;transition:background .12s}tr.r:hover{background:var(--chip)}
+.side{padding:14px}.side h3{margin:0 0 2px;font-size:13px}
+.hm{display:grid;grid-template-columns:16px repeat(5,1fr);gap:4px;margin:10px 0 16px}
+.hm button{aspect-ratio:1;padding:0;border:0;border-radius:8px;background:var(--lc);color:#fff;font-weight:700;opacity:.3;transition:opacity .15s,transform .15s}
+.hm button.n{opacity:1}.hm button:hover:not(:disabled){transform:scale(1.12)}.hm button.sel{outline:3px solid var(--tx);outline-offset:1px;opacity:1}
+.hm .ax{color:var(--mu);font-size:11px;display:grid;place-items:center}
+.top3 .t{display:flex;gap:8px;align-items:center;padding:7px 4px;border-radius:8px;cursor:pointer}.top3 .t:hover{background:var(--chip)}
+.empty{text-align:center;padding:60px 16px;color:var(--mu)}.empty .big{font-size:44px}
+.note{background:var(--chip);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--mu);margin-bottom:14px}
+dialog{border:1px solid var(--bd);border-radius:18px;background:var(--bg);color:var(--tx);padding:20px;width:min(580px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog[open]{animation:pop .2s ease}@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+dialog::backdrop{background:rgba(5,8,20,.55);backdrop-filter:blur(3px)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f .w{grid-column:1/-1}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
+input[type=range]{padding:0;border:0;box-shadow:none!important;accent-color:var(--ac);background:none}
+.gauge{height:10px;border-radius:6px;background:var(--chip);overflow:hidden;margin:4px 0}
+.gauge i{display:block;height:100%;width:0;border-radius:6px;background:var(--lc);transition:width .25s,background .25s}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:30px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+kbd{background:var(--chip);border-radius:5px;padding:1px 6px;font-size:11px}
+
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}@media(max-width:700px){.mods{grid-template-columns:repeat(2,1fr)}}
+.mod{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 14px;text-align:left}
+.mod .mi{font-size:20px}.mod em{font-style:normal;color:var(--mu);font-size:12px}
+.mod.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0}.mod.on em{color:rgba(255,255,255,.85)}
+dialog{max-height:90vh;overflow:auto}
+.rt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.g{padding:18px;display:grid;gap:18px}.g h3{margin:0 0 8px}.g ul{margin:0;padding-left:18px}.g li{margin:3px 0}
+.g table{min-width:480px}
+.gx{display:grid;grid-template-columns:70px repeat(5,1fr);gap:4px;max-width:460px}
+.gx div{padding:9px;text-align:center;border-radius:8px;color:#fff;font-weight:700;background:var(--lc)}.gx .ax{background:none;color:var(--mu);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Project AIR Register</h1><div class="mu" id="sub">Loading…</div></div>
+    <div class="row">
+      <select id="proj" class="inl" aria-label="Project"></select>
+      <button id="newProj">+ Project</button>
+      <button id="newRisk" class="p">+ Add</button>
+    </div>
+  </div>
+  <div id="note"></div>
+  <div id="empty" class="empty"></div>
+  <div id="app" style="display:none">
+    <div class="mods" id="mods"></div>
+    <div id="mm">
+      <div class="kpis" id="kpis"></div>
+      <div class="bar">
+        <input id="q" placeholder="Search…  ( / )" aria-label="Search">
+        <div class="seg" id="vw"><button data-v="board" class="on">Board</button><button data-v="table">Table</button></div>
+        <span id="cf"></span>
+        <span class="mu" style="margin-left:auto" id="hint">Drag cards between columns to change status</span>
+      </div>
+      <div class="layout"><div id="view"></div><div class="glass side" id="side"></div></div>
+    </div>
+    <div id="guide" class="glass g" style="display:none"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<dialog id="rd">
+  <h2 id="rt" style="margin:0 0 14px;font-size:18px">Record</h2>
+  <div class="f">
+    <div class="w" data-f="title"><label id="lt">Title *</label><textarea id="f_title" rows="2"></textarea></div>
+    <div class="w" data-f="trigger"><label>Trigger event for risk</label><textarea id="f_trigger" rows="2"></textarea></div>
+    <div data-f="category"><label>Category</label><select id="f_category"><option>General</option><option>Technical</option><option>Schedule</option><option>Budget</option><option>Security</option><option>Resource</option><option>Vendor</option><option>Scope</option><option>Compliance</option></select></div>
+    <div data-f="raisedBy"><label>Raised by</label><input id="f_raisedBy"></div>
+    <div data-f="dateRaised"><label>Date raised</label><input id="f_dateRaised" type="date"></div>
+    <div data-f="owner"><label>Owner</label><input id="f_owner"></div>
+    <div data-f="due"><label>Target date</label><input id="f_due" type="date"></div>
+    <div class="w" data-f="status"><label>Status</label><div class="seg" id="f_st" style="display:flex;flex-wrap:wrap"></div></div>
+    <div data-f="p"><label>Probability: <b id="lp"></b></label><input id="f_p" type="range" min="1" max="5"></div>
+    <div data-f="i"><label>Impact: <b id="li"></b></label><input id="f_i" type="range" min="1" max="5"></div>
+    <div class="w" data-f="score"><div class="row" style="justify-content:space-between"><span class="mu">Risk score (P × I)</span><b id="gt"></b></div><div class="gauge" id="gg"><i id="gb"></i></div></div>
+    <div class="w" data-f="action"><label>Action required</label><textarea id="f_action" rows="2"></textarea></div>
+    <div class="w" data-f="mitigation"><label>Mitigation plan</label><textarea id="f_mitigation" rows="2"></textarea></div>
+    <div class="w" data-f="contingency"><label>Contingency plan</label><textarea id="f_contingency" rows="2"></textarea></div>
+    <div class="w" data-f="update"><label>Update</label><textarea id="f_update" rows="2"></textarea></div>
+    <div data-f="updateDate"><label>Update date</label><input id="f_updateDate" type="date"></div>
+    <div data-f="closureDate"><label>Closure date</label><input id="f_closureDate" type="date"></div>
+    <div data-f="closedBy"><label>Closed by</label><input id="f_closedBy"></div>
+    <div class="w" data-f="remarks"><label>Remarks</label><textarea id="f_remarks" rows="2"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:16px;justify-content:space-between">
+    <button id="rdel" class="d">Delete</button>
+    <div class="row"><button id="rcan">Cancel</button><button id="rsave" class="p">Save</button></div>
+  </div>
+</dialog>
+
+<dialog id="pd">
+  <h2 style="margin:0 0 14px;font-size:18px">New project</h2>
+  <div class="f"><div class="w"><label>Project name *</label><input id="p_name" maxlength="80"></div>
+  <div><label>Project Manager</label><input id="p_pm" maxlength="60"></div>
+  <div><label>Product Owner</label><input id="p_po" maxlength="60"></div></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button id="pcan">Cancel</button><button id="psave" class="p">Create</button></div>
+</dialog>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M={
+ risks:{n:"Risks",ic:"⚠️",pre:"R",st:["Open","Materialized","Escalated","Closed"],t:"Risk description *",add:"Add risk"},
+ issues:{n:"Issues",ic:"🔥",pre:"I",st:["Open","Assigned","WIP","Closed"],t:"Issue *",add:"Add issue"},
+ actions:{n:"Actions",ic:"✅",pre:"A",st:["Open","Assigned","WIP","Closed"],t:"Action description *",add:"Add action"}};
+const SCOL={Open:"#5b8cff",Materialized:"#e5404f",Escalated:"#a14cf0",Assigned:"#a58cff",WIP:"#f0a62a",Closed:"#22a56b"};
+const TXT=["title","trigger","category","raisedBy","dateRaised","owner","due","action","mitigation","contingency","update","updateDate","closureDate","closedBy","remarks"];
+const FOR={trigger:"r",category:"r",raisedBy:"ri",p:"r",i:"r",score:"r",action:"i",mitigation:"r",contingency:"r",due:"ia"};
+const PL=["","Rare","Unlikely","Possible","Likely","Almost certain"],IL=["","Negligible","Minor","Moderate","Major","Severe"];
+let projects=[],D={risks:[],issues:[],actions:[]},L={p:0,risks:0,issues:0,actions:0},cur=null,mod="risks",view="board",q="",cell=null,editing=null,stV="Open",db=null,canWrite=true,seen={},prevK={},tt,delArm;
+const lvl=s=>s>=15?["Critical","C"]:s>=10?["High","H"]:s>=6?["Medium","M"]:["Low","L"];
+const treat=s=>s>=15?"Escalate to account level":s>=10?"Mitigation plan needed":s>=6?"Contingency needed":"Accept";
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const over=r=>r.due&&r.due<today()&&r.status!=="Closed";
+const vis=f=>!FOR[f]||FOR[f].includes(mod[0]);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)};
+const setNote=t=>{$("note").innerHTML=t?'<div class="note">'+esc(t)+'</div>':""};
+const cnt=(el,to,from)=>{const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/600);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const rid=r=>M[mod].pre+"-"+(r.no||"?");
+const mine=m=>D[m].filter(r=>r.projectId===cur).map(r=>({...r,score:(r.p||0)*(r.i||0),status:M[m].st.includes(r.status)?r.status:"Open"}));
+
+const GUIDE=(()=>{
+ const tb=(h,rows)=>'<div class="tw"><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+ const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
+ const PR=["1–20%","21–40%","41–60%","61–80%","80%+"],IM=["V Low","Low","Medium","High","V High"],IG=["2–5% of budget or 5% schedule deviation","5–9% of budget or 9% schedule deviation","10–15% of budget or 15% schedule deviation","16–20% of budget or 20% schedule deviation","Over 20% budget or schedule deviation"];
+ let mx='<div class="gx"><div class="ax"></div>'+[1,2,3,4,5].map(i=>'<div class="ax">Impact '+i+'</div>').join("");
+ for(let p=5;p>=1;p--){mx+='<div class="ax">Prob. '+p+'</div>';for(let i=1;i<=5;i++)mx+='<div class="'+lvl(p*i)[1]+'">'+p*i+'</div>'}
+ mx+='</div>';
+ return '<div><h3>About risk tracking</h3><div class="mu" style="font-size:13px">A risk register helps you identify and track risks before they become issues that derail progress. It is a living document and should be inspected and updated frequently.</div></div>'+
+ '<div><h3>Probability &amp; impact scale</h3>'+tb(["Probability","Score","Impact","Score","Guideline"],PR.map((p,k)=>[p,k+1,IM[k],k+1,IG[k]]))+'</div>'+
+ '<div><h3>Risk score &amp; treatment</h3>'+tb(["Risk score","Guideline","Treatment","Remarks"],[["1 to 5","No action plan needed","Accept","When risk score is low"],["6 to 9","Contingency is needed","Transfer","Move to the right owner where possible, including the customer"],["10+","Mitigation plan needed","Mitigate","Initiate actions to lower the risk score"],["15+","Escalate to account level","Avoid","Have alternate plans that bypass this risk"]])+'</div>'+
+ '<div><h3>Score matrix (probability × impact)</h3>'+mx+'</div>'+
+ '<div><h3>Working rules</h3><b>Risks</b>'+ul(["Discuss relevant risks in weekly customer calls and share them in reports.","When a risk occurs, record it as an issue with an owner and a target close-by date.","Revisit and update risks against actuals at the end of each sprint, or as needed.","Maintain the register from project initiation; no risk should remain open at project closure."])+'<b>Issues</b>'+ul(["Issues are ongoing problems that need actions for resolution.","They can relate to the customer, deliverables, resources, internal matters, etc.","A risk, once materialized, becomes an issue."])+'<b>Actions</b>'+ul(["Record actions from key meetings and track them to closure.","Actions arising from risks (mitigation plans) can be part of the action tracker.","Actions on known issues are tracked in the issue register itself.","Activities and tasks in the WBS or project plan are not part of the action tracker."])+'</div>';
+})();
+
+function card(r){const risk=mod==="risks",l=lvl(r.score),od=over(r),n=!seen[mod+r.id];
+ const idc='<span class="chip">'+rid(r)+'</span>';
+ return '<div class="rc '+(risk?l[1]:'')+(n?' in':'')+'" style="'+(risk?'':'--lc:'+SCOL[r.status])+'" draggable="'+canWrite+'" data-id="'+esc(r.id)+'"><div class="rh">'+(risk?'<span class="sc" title="'+l[0]+'">'+r.score+'</span>'+idc:idc+'<span></span>')+'</div><div class="rt">'+esc(r.title)+'</div><div class="rf"><span class="av" title="'+esc(r.owner||"Unassigned")+'">'+esc((r.owner||"?").trim().charAt(0).toUpperCase())+'</span><span class="'+(od?'od':'mu')+'">'+(r.due?(od?'Overdue · ':'Due ')+esc(r.due):r.dateRaised?'Raised '+esc(r.dateRaised):'')+'</span></div></div>'}
+
+function render(){
+ const ps=$("proj"),prev=cur;ps.innerHTML="";
+ projects.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+ projects.forEach(p=>ps.add(new Option(p.name,p.id)));
+ if(!projects.some(p=>p.id===prev))cur=projects.length?projects[0].id:null;
+ if(cur)ps.value=cur;
+ const proj=projects.find(p=>p.id===cur),ok=L.p&&L.risks&&L.issues&&L.actions&&proj;
+ $("newProj").disabled=!canWrite;$("newRisk").disabled=!proj||!canWrite;
+ $("newRisk").style.display=mod==="guide"?"none":"";$("newRisk").textContent="+ "+(M[mod]?M[mod].add:"Add");
+ $("app").style.display=ok?"":"none";$("empty").style.display=ok?"none":"";
+ if(!(L.p&&L.risks&&L.issues&&L.actions)){$("sub").textContent="Loading…";return}
+ if(!proj){$("sub").textContent="No projects yet";$("empty").innerHTML='<div class="big">🛡️</div><p style="font-size:17px;color:var(--tx)">No projects yet</p><p>Create a project to start tracking risks, issues and actions.</p>';return}
+ $("sub").textContent=(proj.pm?"PM: "+proj.pm+" · ":"")+(proj.po?"PO: "+proj.po+" · ":"")+"Live shared register";
+ $("mods").innerHTML=Object.keys(M).map(m=>'<button class="mod glass'+(m===mod?' on':'')+'" data-m="'+m+'"><span class="mi">'+M[m].ic+'</span><b>'+M[m].n+'</b><em>'+mine(m).filter(r=>r.status!=="Closed").length+' active</em></button>').join("")+'<button class="mod glass'+(mod==="guide"?' on':'')+'" data-m="guide"><span class="mi">📘</span><b>Guidelines</b><em>Scoring &amp; rules</em></button>';
+ $("mods").querySelectorAll(".mod").forEach(b=>b.onclick=()=>{mod=b.dataset.m;cell=null;q="";$("q").value="";render()});
+ if(mod==="guide"){$("mm").style.display="none";$("guide").style.display="";$("guide").innerHTML=GUIDE;return}
+ $("mm").style.display="";$("guide").style.display="none";
+ const risk=mod==="risks",all=mine(mod),act=all.filter(r=>r.status!=="Closed"),c=f=>act.filter(f).length;
+ const K=risk?[["Active",act.length,"var(--ac)"],["Critical",c(r=>r.score>=15),"var(--crit)"],["High",c(r=>r.score>=10&&r.score<15),"var(--high)"],["Materialized",c(r=>r.status==="Materialized"),"var(--med)"],["Closed",all.length-act.length,"var(--low)"]]
+  :[["Active",act.length,"var(--ac)"],["Overdue",c(over),"var(--crit)"],["Open",c(r=>r.status==="Open"),"var(--high)"],["In progress",c(r=>r.status==="WIP"),"var(--med)"],["Closed",all.length-act.length,"var(--low)"]];
+ $("kpis").innerHTML=K.map(k=>'<div class="k glass" style="--c:'+k[2]+'"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+ [...$("kpis").children].forEach((e,i)=>{const key=mod+K[i][0];if(prevK[key]!==K[i][1])cnt(e.querySelector("b"),K[i][1],prevK[key]||0);prevK[key]=K[i][1]});
+ const ql=q.toLowerCase();
+ const shown=all.filter(r=>(!cell||(r.p===cell[0]&&r.i===cell[1]))&&(!ql||TXT.map(f=>r[f]).join(" ").toLowerCase().includes(ql)));
+ shown.sort((a,b)=>risk?b.score-a.score:(a.due||"9").localeCompare(b.due||"9"));
+ $("cf").innerHTML=cell?'<button class="chip" id="cx">P'+cell[0]+' × I'+cell[1]+' ✕</button>':"";
+ if(cell)$("cx").onclick=()=>{cell=null;render()};
+ $("hint").style.display=view==="board"&&canWrite?"":"none";
+ let h="";
+ if(view==="board"){
+  h='<div class="board">'+M[mod].st.map(s=>{const rs=shown.filter(r=>r.status===s);return '<div class="col glass" data-s="'+s+'"><div class="ch"><span class="dot" style="background:'+SCOL[s]+'"></span>'+s+'<em>'+rs.length+'</em></div>'+(rs.map(card).join("")||'<div class="mu" style="text-align:center;padding:24px 0">Nothing here</div>')+'</div>'}).join("")+'</div>';
+ }else{
+  h='<div class="glass tw">'+(shown.length?'<table><thead><tr><th>ID</th>'+(risk?'<th>Score</th>':'')+'<th>'+M[mod].n.slice(0,-1)+'</th><th>Owner</th><th>Status</th><th>'+(risk?'Raised':'Target')+'</th></tr></thead><tbody>'+shown.map(r=>'<tr class="r" data-id="'+esc(r.id)+'"><td>'+rid(r)+'</td>'+(risk?'<td><span class="sc '+lvl(r.score)[1]+'">'+r.score+'</span></td>':'')+'<td><b>'+esc(r.title)+'</b></td><td>'+esc(r.owner||"—")+'</td><td><span class="dot" style="display:inline-block;background:'+SCOL[r.status]+'"></span> '+r.status+'</td><td class="'+(over(r)?'od':'')+'">'+esc((risk?r.dateRaised:r.due)||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty"><div class="big">✨</div>Nothing to show. Use the Add button to log one.</div>')+'</div>';
+ }
+ $("view").innerHTML=h;
+ shown.forEach(r=>seen[mod+r.id]=1);
+ let s="";
+ if(risk){
+  s='<h3>Heat map</h3><div class="mu">Click a cell to filter risks</div><div class="hm">';
+  for(let p=5;p>=1;p--){s+='<div class="ax">'+p+'</div>';for(let i=1;i<=5;i++){const n=act.filter(r=>r.p===p&&r.i===i).length,sel=cell&&cell[0]===p&&cell[1]===i;s+='<button class="'+lvl(p*i)[1]+(n?' n':'')+(sel?' sel':'')+'" data-p="'+p+'" data-i="'+i+'" title="Probability '+p+' × Impact '+i+': '+n+' risk(s)">'+(n||"")+'</button>'}}
+  s+='<div class="ax"></div>';for(let i=1;i<=5;i++)s+='<div class="ax">'+i+'</div>';
+  s+='</div><h3>Top risks</h3>';
+ }else s='<h3>Needs attention</h3><div class="mu" style="margin-bottom:6px">Overdue and nearest due first</div>';
+ const top=[...act].sort((a,b)=>risk?b.score-a.score:(a.due||"9").localeCompare(b.due||"9")).slice(0,5);
+ s+='<div class="top3">'+(top.map(r=>'<div class="t" data-id="'+esc(r.id)+'">'+(risk?'<span class="sc '+lvl(r.score)[1]+'">'+r.score+'</span>':'<span class="chip">'+rid(r)+'</span>')+'<span style="font-size:13px">'+esc(r.title.slice(0,42))+(over(r)?' <span class="od">· overdue</span>':'')+'</span></div>').join("")||'<div class="mu">Nothing active 🎉</div>')+'</div>';
+ $("side").innerHTML=s;
+ $("side").querySelectorAll(".hm button").forEach(b=>b.onclick=()=>{const x=[+b.dataset.p,+b.dataset.i];cell=cell&&cell[0]===x[0]&&cell[1]===x[1]?null:x;render()});
+ $("side").querySelectorAll(".t").forEach(t=>t.onclick=()=>openRec(t.dataset.id));
+ $("view").querySelectorAll(".rc,tr.r").forEach(e=>{e.onclick=()=>openRec(e.dataset.id);
+  if(e.classList.contains("rc")){e.ondragstart=ev=>{ev.dataTransfer.setData("text/plain",e.dataset.id);e.classList.add("dragging")};e.ondragend=()=>e.classList.remove("dragging")}});
+ $("view").querySelectorAll(".col").forEach(col=>{
+  col.ondragover=ev=>{if(canWrite){ev.preventDefault();col.classList.add("drop")}};
+  col.ondragleave=()=>col.classList.remove("drop");
+  col.ondrop=async ev=>{ev.preventDefault();col.classList.remove("drop");const id=ev.dataTransfer.getData("text/plain"),r=D[mod].find(x=>x.id===id),ns=col.dataset.s;
+   if(!r||r.status===ns)return;
+   const u={status:ns,updated:new Date().toISOString()};if(ns==="Closed"&&!r.closureDate)u.closureDate=today();
+   try{await db.collection(mod).doc(id).update(u);toast("Moved to "+ns)}catch(e){setNote("Couldn’t update: "+(e&&e.message||"permission denied"))}}});
+}
+
+function gauge(){const p=+$("f_p").value,i=+$("f_i").value,s=p*i,l=lvl(s);
+ $("lp").textContent=p+" · "+PL[p];$("li").textContent=i+" · "+IL[i];$("gt").textContent=s+" · "+l[0]+" · "+treat(s);
+ $("gg").className="gauge "+l[1];$("gb").style.width=(s/25*100)+"%"}
+function segs(){$("f_st").innerHTML=M[mod].st.map(s=>'<button data-s="'+s+'" class="'+(s===stV?'on':'')+'">'+s+'</button>').join("");
+ $("f_st").querySelectorAll("button").forEach(b=>b.onclick=()=>{stV=b.dataset.s;segs()})}
+$("f_p").oninput=gauge;$("f_i").oninput=gauge;
+
+function openRec(id){
+ const r=id?D[mod].find(x=>x.id===id):null;editing=r?r.id:null;stV=r&&M[mod].st.includes(r.status)?r.status:"Open";
+ $("rt").textContent=(r?(canWrite?"Edit ":"")+rid(r)+" · ":"New ")+M[mod].n.slice(0,-1).toLowerCase();
+ $("lt").textContent=M[mod].t;
+ document.querySelectorAll("#rd [data-f]").forEach(e=>e.style.display=vis(e.dataset.f)?"":"none");
+ TXT.forEach(f=>{$("f_"+f).value=r&&r[f]!=null?r[f]:(f==="category"?"General":f==="dateRaised"&&!r?today():"")});
+ $("f_p").value=r&&r.p||3;$("f_i").value=r&&r.i||3;
+ $("rdel").style.display=r&&canWrite?"":"none";$("rdel").textContent="Delete";$("rsave").disabled=!canWrite;
+ segs();gauge();$("rd").showModal();
+}
+$("newRisk").onclick=()=>openRec(null);
+$("rcan").onclick=()=>$("rd").close();
+$("rsave").onclick=async()=>{
+ const t=$("f_title").value.trim();if(!t){$("f_title").focus();return}
+ const old=editing?D[mod].find(x=>x.id===editing):null,id=editing||uid(mod[0]+"_");
+ const d={id,projectId:cur,status:stV,updated:new Date().toISOString(),no:old&&old.no||Math.max(0,...D[mod].filter(x=>x.projectId===cur).map(x=>x.no||0))+1};
+ TXT.forEach(f=>{if(vis(f))d[f]=$("f_"+f).value.trim()});
+ if(mod==="risks"){d.p=+$("f_p").value;d.i=+$("f_i").value}
+ if(stV==="Closed"&&!d.closureDate)d.closureDate=today();
+ if(d.update&&(!old||old.update!==d.update)&&!d.updateDate)d.updateDate=today();
+ try{await db.collection(mod).doc(id).set(d);$("rd").close();toast(old?"Updated":"Added")}
+ catch(e){setNote("Couldn’t save: "+(e&&e.message||"permission denied")+". You may have view-only access.")}
+};
+$("rdel").onclick=async()=>{
+ if(!delArm){delArm=setTimeout(()=>{delArm=null;$("rdel").textContent="Delete"},3000);$("rdel").textContent="Click again to confirm";return}
+ clearTimeout(delArm);delArm=null;
+ try{await db.collection(mod).doc(editing).delete();$("rd").close();toast("Deleted")}catch(e){setNote("Couldn’t delete: "+(e&&e.message||"permission denied"))}
+};
+$("proj").onchange=e=>{cur=e.target.value;cell=null;prevK={};render()};
+$("q").oninput=e=>{q=e.target.value;render()};
+$("vw").querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v;$("vw").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render()});
+$("newProj").onclick=()=>{["p_name","p_pm","p_po"].forEach(i=>$(i).value="");$("pd").showModal()};
+$("pcan").onclick=()=>$("pd").close();
+$("psave").onclick=async()=>{
+ const n=$("p_name").value.trim();if(!n){$("p_name").focus();return}
+ const id=uid("p_");
+ try{await db.collection("projects").doc(id).set({id,name:n,pm:$("p_pm").value.trim(),po:$("p_po").value.trim()});cur=id;$("pd").close();toast("Project created")}catch(e){setNote("Couldn’t create project: "+(e&&e.message||"permission denied"))}
+};
+document.addEventListener("keydown",e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector("dialog[open]")||e.metaKey||e.ctrlKey)return;
+ if(e.key==="n"&&!$("newRisk").disabled&&mod!=="guide"){e.preventDefault();openRec(null)}
+ if(e.key==="/"&&mod!=="guide"){e.preventDefault();$("q").focus()}
+});
+
+const snap=s=>s.docs.map(d=>d.data());
+(async()=>{
+ const timer=setTimeout(()=>{if(!db){$("sub").textContent="";$("empty").style.display="";$("empty").textContent="Couldn’t connect to the shared data store. Open this page from claude.ai while signed in."}},10000);
+ try{
+  const u=await claude.use("user");db=await claude.use("db");clearTimeout(timer);
+  if(!db){$("sub").textContent="";$("empty").textContent="Sign in to claude.ai to view and edit the register.";return}
+  if(u&&u.can){try{if(await u.can("data.write")===false){canWrite=false;setNote("You have view-only access. Ask the owner for Contributor access to edit.")}}catch(e){}}
+  db.collection("projects").onSnapshot(s=>{projects=snap(s);L.p=1;render()},()=>setNote("Couldn’t load projects."));
+  Object.keys(M).forEach(m=>db.collection(m).onSnapshot(s=>{D[m]=snap(s);L[m]=1;render()},()=>setNote("Couldn’t load "+m+".")));
+ }catch(e){clearTimeout(timer);$("empty").textContent="Couldn’t connect to the shared data store."}
+})();
+})();
+</script>
+</body>
+</html>

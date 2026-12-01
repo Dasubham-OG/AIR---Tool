@@ -85,6 +85,7 @@ dialog{max-height:90vh;overflow:auto}
 .g table{min-width:480px}
 .gx{display:grid;grid-template-columns:70px repeat(5,1fr);gap:4px;max-width:460px}
 .gx div{padding:9px;text-align:center;border-radius:8px;color:#fff;font-weight:700;background:var(--lc)}.gx .ax{background:none;color:var(--mu);font-weight:500}
+.pm{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -94,6 +95,7 @@ dialog{max-height:90vh;overflow:auto}
     <div class="row">
       <select id="proj" class="inl" aria-label="Project"></select>
       <button id="newProj">+ Project</button>
+      <button id="mgrBtn">Manage projects</button>
       <button id="newRisk" class="p">+ Add</button>
     </div>
   </div>
@@ -145,8 +147,15 @@ dialog{max-height:90vh;overflow:auto}
   </div>
 </dialog>
 
+<dialog id="md">
+  <h2 style="margin:0 0 6px;font-size:18px">Manage projects</h2>
+  <div class="mu" style="margin-bottom:10px">Deleting a project also deletes all its risks, issues and actions.</div>
+  <div id="ml"></div>
+  <div class="row" style="margin-top:16px;justify-content:space-between"><button id="mnew" class="p">+ New project</button><button id="mcl">Close</button></div>
+</dialog>
+
 <dialog id="pd">
-  <h2 style="margin:0 0 14px;font-size:18px">New project</h2>
+  <h2 id="pt" style="margin:0 0 14px;font-size:18px">New project</h2>
   <div class="f"><div class="w"><label>Project name *</label><input id="p_name" maxlength="80"></div>
   <div><label>Project Manager</label><input id="p_pm" maxlength="60"></div>
   <div><label>Product Owner</label><input id="p_po" maxlength="60"></div></div>
@@ -211,6 +220,7 @@ function card(r){const risk=mod==="risks",l=lvl(r.score),od=over(r),n=!seen[mod+
  return '<div class="rc '+(risk?l[1]:'')+(n?' in':'')+'" style="'+(risk?'':'--lc:'+SCOL[r.status])+'" draggable="'+canWrite+'" data-id="'+esc(r.id)+'"><div class="rh">'+(risk?'<span class="sc" title="'+l[0]+'">'+r.score+'</span>'+idc:idc+'<span></span>')+'</div><div class="rt">'+esc(r.title)+'</div><div class="rf"><span class="av" title="'+esc(r.owner||"Unassigned")+'">'+esc((r.owner||"?").trim().charAt(0).toUpperCase())+'</span><span class="'+(od?'od':'mu')+'">'+(r.due?(od?'Overdue · ':'Due ')+esc(r.due):r.dateRaised?'Raised '+esc(r.dateRaised):'')+'</span></div></div>'}
 
 function render(){
+ if($("md").open)manage();
  const ps=$("proj"),prev=cur;ps.innerHTML="";
  projects.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
  projects.forEach(p=>ps.add(new Option(p.name,p.id)));
@@ -307,12 +317,31 @@ $("rdel").onclick=async()=>{
 $("proj").onchange=e=>{cur=e.target.value;cell=null;prevK={};render()};
 $("q").oninput=e=>{q=e.target.value;render()};
 $("vw").querySelectorAll("button").forEach(b=>b.onclick=()=>{view=b.dataset.v;$("vw").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render()});
-$("newProj").onclick=()=>{["p_name","p_pm","p_po"].forEach(i=>$(i).value="");$("pd").showModal()};
+let pEdit=null;
+const openProj=id=>{pEdit=id||null;const p=id?projects.find(x=>x.id===id):null;
+ $("pt").textContent=p?"Edit project":"New project";$("psave").textContent=p?"Save":"Create";
+ $("p_name").value=p?p.name:"";$("p_pm").value=p&&p.pm||"";$("p_po").value=p&&p.po||"";$("pd").showModal()};
+const delProj=b=>{const id=b.dataset.d;
+ if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Confirm delete";setTimeout(()=>{b.dataset.arm="";b.textContent="Delete"},3500);return}
+ db.deleteProject(id).then(()=>toast("Project deleted")).catch(e=>setNote("Couldn’t delete project: "+(e&&e.message||"permission denied")))};
+const manage=()=>{
+ const n=id=>["risks","issues","actions"].map(m=>D[m].filter(r=>r.projectId===id).length);
+ $("ml").innerHTML=projects.length?projects.map(p=>{const c=n(p.id);return '<div class="pm"><div><b>'+esc(p.name)+'</b><div class="mu">'+(p.pm?'PM: '+esc(p.pm)+' · ':'')+(p.po?'PO: '+esc(p.po)+' · ':'')+c[0]+' risks, '+c[1]+' issues, '+c[2]+' actions</div></div><div class="row"><button data-e="'+esc(p.id)+'">Edit</button><button class="d" data-d="'+esc(p.id)+'">Delete</button></div></div>'}).join(""):'<div class="mu">No projects yet.</div>';
+ $("ml").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{$("md").close();openProj(b.dataset.e)});
+ $("ml").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>delProj(b));
+};
+$("newProj").onclick=()=>openProj(null);
+$("mgrBtn").onclick=()=>{manage();$("md").showModal()};
+$("mnew").onclick=()=>{$("md").close();openProj(null)};
+$("mcl").onclick=()=>$("md").close();
 $("pcan").onclick=()=>$("pd").close();
 $("psave").onclick=async()=>{
  const n=$("p_name").value.trim();if(!n){$("p_name").focus();return}
- const id=uid("p_");
- try{await db.collection("projects").doc(id).set({id,name:n,pm:$("p_pm").value.trim(),po:$("p_po").value.trim()});cur=id;$("pd").close();toast("Project created")}catch(e){setNote("Couldn’t create project: "+(e&&e.message||"permission denied"))}
+ const d={name:n,pm:$("p_pm").value.trim(),po:$("p_po").value.trim()};
+ try{if(pEdit){await db.collection("projects").doc(pEdit).update(d);toast("Project updated")}
+  else{const id=uid("p_");await db.collection("projects").doc(id).set({id,...d});cur=id;toast("Project created")}
+  $("pd").close()}
+ catch(e){setNote("Couldn’t save project: "+(e&&e.message||"permission denied"))}
 };
 document.addEventListener("keydown",e=>{
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector("dialog[open]")||e.metaKey||e.ctrlKey)return;
@@ -326,7 +355,9 @@ const cfgOk=firebaseConfig.apiKey&&!firebaseConfig.apiKey.startsWith("PASTE");
 if(!cfgOk){showEmpty('<p style="font-size:17px;color:var(--tx)">Firebase is not configured yet</p><p>Paste your Firebase web config into the firebaseConfig block at the top of this file.</p>')}
 else{
  const app=initializeApp(firebaseConfig),fdb=getFirestore(app);
- db={collection:n=>({
+ db={deleteProject:async id=>{const refs=[];["risks","issues","actions"].forEach(m=>D[m].filter(r=>r.projectId===id).forEach(r=>refs.push(doc(fdb,m,r.id))));refs.push(doc(fdb,"projects",id));
+  for(let i=0;i<refs.length;i+=400){const b=writeBatch(fdb);refs.slice(i,i+400).forEach(r=>b.delete(r));await b.commit()}},
+  collection:n=>({
   doc:id=>({set:d=>setDoc(doc(fdb,n,id),d),update:u=>updateDoc(doc(fdb,n,id),u),delete:()=>deleteDoc(doc(fdb,n,id))}),
   onSnapshot:(ok,er)=>fsSnap(collection(fdb,n),s=>ok({docs:s.docs.map(x=>({data:()=>x.data()}))}),er)})};
  document.addEventListener("click",async e=>{
